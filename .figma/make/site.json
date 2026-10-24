@@ -1,0 +1,11 @@
+{
+  "title": "ACR Fotografía",
+  "description": "Delivers a clean, modern website with a consistent layout and user-friendly design to enhance user experience and engagement across all devices.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
