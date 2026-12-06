@@ -986,6 +986,17 @@ const [menuOpen, setMenuOpen] = useState(false);
         </div>
         <div className="max-w-7xl mx-auto px-6 pt-5 text-center" style={{ borderTop: "2px solid rgba(255,255,255,0.08)" }}>
           <p className="text-xs text-muted-foreground">© 2026 ACR Fotografía. Todos los derechos reservados.</p>
+          {/* Crédito de diseño: reemplazar "#" por la dirección cuando esté definida */}
+          <p className="mt-2 text-xs text-muted-foreground">
+            Diseño UX / UI y desarrollo web ·{" "}
+            <a
+              href="#"
+              className="underline underline-offset-4 decoration-1 hover:text-foreground transition-colors"
+              style={{ textDecorationColor: "#B030E0" }}
+            >
+              Diana Rodríguez
+            </a>
+          </p>
         </div>
       </footer>
     </div>
