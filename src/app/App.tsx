@@ -1,5 +1,57 @@
 import { useState, useEffect, useRef } from "react";
 import { Upload, Instagram, MapPin, ChevronRight, ChevronLeft } from "lucide-react";
+import { useSlotUploads } from "./slotUploads";
+import { Logo } from "./Logo";
+
+// Fotos definitivas (elegidas y encuadradas en la vista previa)
+import f_hero_1 from "@/imports/fotos/hero-1.jpg";
+import f_hero_2 from "@/imports/fotos/hero-2.jpg";
+import f_hero_3 from "@/imports/fotos/hero-3.jpg";
+import f_sobre_mi_foto from "@/imports/fotos/sobre-mi-foto.jpg";
+import f_contacto_fondo from "@/imports/fotos/contacto-fondo.jpg";
+import f_eventos_teatrales_1 from "@/imports/fotos/eventos-teatrales-1.jpg";
+import f_eventos_teatrales_2 from "@/imports/fotos/eventos-teatrales-2.jpg";
+import f_eventos_teatrales_3 from "@/imports/fotos/eventos-teatrales-3.jpg";
+import f_eventos_teatrales_4 from "@/imports/fotos/eventos-teatrales-4.jpg";
+import f_eventos_teatrales_5 from "@/imports/fotos/eventos-teatrales-5.jpg";
+import f_eventos_teatrales_6 from "@/imports/fotos/eventos-teatrales-6.jpg";
+import f_eventos_teatrales_7 from "@/imports/fotos/eventos-teatrales-7.jpg";
+import f_eventos_musicales_1 from "@/imports/fotos/eventos-musicales-1.mp4";
+import f_eventos_musicales_2 from "@/imports/fotos/eventos-musicales-2.jpg";
+import f_eventos_musicales_3 from "@/imports/fotos/eventos-musicales-3.jpg";
+import f_eventos_musicales_4 from "@/imports/fotos/eventos-musicales-4.jpg";
+import f_eventos_musicales_5 from "@/imports/fotos/eventos-musicales-5.jpg";
+import f_eventos_musicales_6 from "@/imports/fotos/eventos-musicales-6.jpg";
+import f_eventos_musicales_7 from "@/imports/fotos/eventos-musicales-7.jpg";
+import f_backstage_1 from "@/imports/fotos/backstage-1.jpg";
+import f_backstage_2 from "@/imports/fotos/backstage-2.jpg";
+import f_backstage_3 from "@/imports/fotos/backstage-3.jpg";
+import f_backstage_4 from "@/imports/fotos/backstage-4.jpg";
+import f_backstage_5 from "@/imports/fotos/backstage-5.jpg";
+import f_backstage_6 from "@/imports/fotos/backstage-6.jpg";
+import f_backstage_7 from "@/imports/fotos/backstage-7.jpg";
+import f_retrato_1 from "@/imports/fotos/retrato-1.jpg";
+import f_retrato_2 from "@/imports/fotos/retrato-2.jpg";
+import f_retrato_3 from "@/imports/fotos/retrato-3.jpg";
+import f_retrato_4 from "@/imports/fotos/retrato-4.jpg";
+import f_retrato_5 from "@/imports/fotos/retrato-5.jpg";
+import f_retrato_6 from "@/imports/fotos/retrato-6.jpg";
+import f_retrato_7 from "@/imports/fotos/retrato-7.jpg";
+import f_lifestyle_1 from "@/imports/fotos/lifestyle-1.jpg";
+import f_lifestyle_2 from "@/imports/fotos/lifestyle-2.jpg";
+import f_lifestyle_3 from "@/imports/fotos/lifestyle-3.jpg";
+import f_lifestyle_4 from "@/imports/fotos/lifestyle-4.jpg";
+import f_lifestyle_5 from "@/imports/fotos/lifestyle-5.jpg";
+import f_lifestyle_6 from "@/imports/fotos/lifestyle-6.jpg";
+import f_lifestyle_7 from "@/imports/fotos/lifestyle-7.jpg";
+import f_marca_personal_1 from "@/imports/fotos/marca-personal-1.jpg";
+import f_marca_personal_2 from "@/imports/fotos/marca-personal-2.jpg";
+import f_marca_personal_3 from "@/imports/fotos/marca-personal-3.jpg";
+import f_marca_personal_4 from "@/imports/fotos/marca-personal-4.jpg";
+import f_marca_personal_5 from "@/imports/fotos/marca-personal-5.jpg";
+import f_marca_personal_6 from "@/imports/fotos/marca-personal-6.jpg";
+import f_marca_personal_7 from "@/imports/fotos/marca-personal-7.jpg";
+import { comprimirFotos, enviarFormSubmit } from "./formsubmit";
 import claraPhoto from "@/imports/ChatGPT_Image_15_jul_2026__01_31_32_a.m..png";
 import marcaPersonal1 from "@/imports/Captura_de_pantalla_2026-07-15_014712.png";
 import marcaPersonal2 from "@/imports/espalda.png";
@@ -32,7 +84,7 @@ const PORTFOLIO_4 = "https://images.unsplash.com/photo-1614107070261-2aa1304618f
 const PORTFOLIO_5 = "https://images.unsplash.com/photo-1581841064838-a470c740e8ee?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwyfHxpbGx1c3RyYXRvciUyMGFydGlzdCUyMGNyZWF0aXZlJTIwcG9ydHJhaXQlMjBwcm9mZXNzaW9uYWx8ZW58MXx8fHwxNzg0MDk2MDM2fDA&ixlib=rb-4.1.0&q=80&w=800";
 const CONTACT_BG = "https://images.unsplash.com/photo-1620122303020-87ec826cf70d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwyfHxmYXNoaW9uJTIwcG9ydHJhaXQlMjBwaG90b2dyYXBoeSUyMHdvbWFuJTIwYmxhY2slMjB3aGl0ZXxlbnwxfHx8fDE3ODI3MTU0NDF8MA&ixlib=rb-4.1.0&q=80&w=1080";
 
-const categories = ["Eventos teatrales", "Eventos musicales", "Backstage", "Retrato", "Lifestyle", "Marca personal", "Otros"];
+const categories = ["Eventos teatrales", "Eventos musicales", "Backstage", "Retrato", "Lifestyle", "Marca personal"];
 
 const LIFESTYLE_1 = "https://images.unsplash.com/photo-1545386673-7723f55e5490?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHx3b21hbiUyMGNvZmZlZSUyMG1vcm5pbmclMjBsaWdodCUyMHdpbmRvdyUyMGNvenklMjBjYW5kaWR8ZW58MXx8fHwxNzg0MDk2NTg2fDA&ixlib=rb-4.1.0&q=80&w=800";
 const LIFESTYLE_2 = "https://images.unsplash.com/photo-1548191194-b3d4f051fd7d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHx3b21hbiUyMHJlYWRpbmclMjBib29rJTIwY296eSUyMG5hdHVyYWwlMjBsaWdodCUyMHBvcnRyYWl0JTIwbGlmZXN0eWxlfGVufDF8fHx8MTc4NDA5Njk5MHww&ixlib=rb-4.1.0&q=80&w=800";
@@ -73,6 +125,78 @@ const categoryImages: Record<string, { src: string }[]> = {
     { src: otro3 },
   ],
 };
+
+// Fotos definitivas por lugar de la página ("Hero:0", "Sobre mí:foto",
+// "Contacto:fondo" o "Categoría:posición" en el portfolio), con su encuadre
+// opcional (x/y en %, zoom). Estos lugares ya no muestran "Subir foto".
+type FotoDefinitiva = { src: string; x?: number; y?: number; zoom?: number; video?: boolean };
+
+// Lugares que aceptan un video en vez de foto
+const VIDEO_SLOTS = new Set(["Eventos musicales:0"]);
+const fotosDefinitivas: Record<string, FotoDefinitiva> = {
+  "Hero:0": { src: f_hero_1, y: 79 },
+  "Hero:1": { src: f_hero_2, x: 100 },
+  "Hero:2": { src: f_hero_3, y: 87 },
+  "Sobre mí:foto": { src: f_sobre_mi_foto, x: 63 },
+  "Contacto:fondo": { src: f_contacto_fondo, y: 86 },
+  "Eventos teatrales:0": { src: f_eventos_teatrales_1, y: 84 },
+  "Eventos teatrales:1": { src: f_eventos_teatrales_2, y: 58 },
+  "Eventos teatrales:2": { src: f_eventos_teatrales_3, y: 100 },
+  "Eventos teatrales:3": { src: f_eventos_teatrales_4, y: 88 },
+  "Eventos teatrales:4": { src: f_eventos_teatrales_5, y: 0 },
+  "Eventos teatrales:5": { src: f_eventos_teatrales_6, y: 27 },
+  "Eventos teatrales:6": { src: f_eventos_teatrales_7, y: 7 },
+  "Eventos musicales:0": { src: f_eventos_musicales_1, y: 30, video: true },
+  "Eventos musicales:1": { src: f_eventos_musicales_2, y: 92 },
+  "Eventos musicales:2": { src: f_eventos_musicales_3, y: 12 },
+  "Eventos musicales:3": { src: f_eventos_musicales_4, y: 62 },
+  "Eventos musicales:4": { src: f_eventos_musicales_5, y: 100 },
+  "Eventos musicales:5": { src: f_eventos_musicales_6, y: 65 },
+  "Eventos musicales:6": { src: f_eventos_musicales_7, y: 100 },
+  "Backstage:0": { src: f_backstage_1, x: 17 },
+  "Backstage:1": { src: f_backstage_2, y: 100 },
+  "Backstage:2": { src: f_backstage_3, y: 89 },
+  "Backstage:3": { src: f_backstage_4, y: 28 },
+  "Backstage:4": { src: f_backstage_5, y: 0 },
+  "Backstage:5": { src: f_backstage_6, y: 61 },
+  "Backstage:6": { src: f_backstage_7, y: 0 },
+  "Retrato:0": { src: f_retrato_1, y: 39 },
+  "Retrato:1": { src: f_retrato_2, y: 37 },
+  "Retrato:2": { src: f_retrato_3, y: 73 },
+  "Retrato:3": { src: f_retrato_4, y: 12 },
+  "Retrato:4": { src: f_retrato_5, y: 31 },
+  "Retrato:5": { src: f_retrato_6, y: 83 },
+  "Retrato:6": { src: f_retrato_7, y: 54 },
+  "Lifestyle:0": { src: f_lifestyle_1 },
+  "Lifestyle:1": { src: f_lifestyle_2 },
+  "Lifestyle:2": { src: f_lifestyle_3, y: 100 },
+  "Lifestyle:3": { src: f_lifestyle_4, y: 58 },
+  "Lifestyle:4": { src: f_lifestyle_5, y: 44 },
+  "Lifestyle:5": { src: f_lifestyle_6, y: 59 },
+  "Lifestyle:6": { src: f_lifestyle_7, y: 7 },
+  "Marca personal:0": { src: f_marca_personal_1, y: 0 },
+  "Marca personal:1": { src: f_marca_personal_2 },
+  "Marca personal:2": { src: f_marca_personal_3, y: 0 },
+  "Marca personal:3": { src: f_marca_personal_4, y: 59 },
+  "Marca personal:4": { src: f_marca_personal_5, y: 62 },
+  "Marca personal:5": { src: f_marca_personal_6, y: 49 },
+  "Marca personal:6": { src: f_marca_personal_7, y: 100 },
+};
+
+const encuadre = (f: FotoDefinitiva): React.CSSProperties | undefined =>
+  f.x === undefined && f.y === undefined && !f.zoom
+    ? undefined
+    : {
+        objectPosition: `${f.x ?? 50}% ${f.y ?? 50}%`,
+        transform: f.zoom && f.zoom !== 1 ? `scale(${f.zoom})` : undefined,
+        transformOrigin: `${f.x ?? 50}% ${f.y ?? 50}%`,
+      };
+
+// ── FormSubmit (formsubmit.co) ──
+// Mail donde llegan las consultas, o el código alias que te da FormSubmit
+// después de confirmar tu mail (así tu dirección no queda visible en la web).
+const FORMSUBMIT_DESTINO = "clararomanazzi@gmail.com";
+const MAX_FOTO_MB = 40; // fotos más pesadas se rechazan; el resto se comprime
 
 const categoryCredits: Record<string, string> = {
   "Marca personal": "/ Barma Yoga",
@@ -132,15 +256,56 @@ const AnimatedStat = ({ end, suffix }: { end: number; suffix: string }) => {
 };
 
 export default function App() {
+  const { uploads, busy, upload: handleSlotUpload, frameStyle, renderAdjust, editingKey, isVideo } = useSlotUploads();
+
+  // Helpers para cualquier foto de la página
+  const photoSrc = (key: string, fallback: string) => fotosDefinitivas[key]?.src ?? uploads[key] ?? fallback;
+  const hasPhoto = (key: string) => Boolean(fotosDefinitivas[key] || uploads[key]);
+  const photoIsVideo = (key: string) =>
+    fotosDefinitivas[key] ? Boolean(fotosDefinitivas[key].video) : Boolean(uploads[key] && isVideo(key));
+  const photoStyle = (key: string) =>
+    fotosDefinitivas[key] ? encuadre(fotosDefinitivas[key]) : uploads[key] ? frameStyle(key) : undefined;
+  const photoControls = (key: string) =>
+    fotosDefinitivas[key] ? null : (
+      <>
+        {busy[key] && (
+          <span className="absolute top-2 right-2 z-30 bg-black/70 text-white text-[11px] tracking-wide px-2.5 py-1.5">
+            Guardando…
+          </span>
+        )}
+        {!uploads[key] && (
+          <label
+            className="absolute top-2 right-2 z-30 flex items-center gap-1.5 bg-black/70 hover:bg-primary text-white text-[11px] tracking-wide px-2.5 py-1.5 cursor-pointer transition-colors"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <Upload size={12} />
+            {VIDEO_SLOTS.has(key) ? "Subir foto o video" : "Subir foto"}
+            <input
+              type="file"
+              accept={VIDEO_SLOTS.has(key) ? "image/png,image/jpeg,video/mp4,video/quicktime,video/webm" : "image/png,image/jpeg"}
+              className="hidden"
+              onChange={(e) => {
+                handleSlotUpload(key, e.target.files?.[0]);
+                e.target.value = "";
+              }}
+            />
+          </label>
+        )}
+        {renderAdjust(key)}
+      </>
+    );
+
   const [heroSlide, setHeroSlide] = useState(0);
-  const heroImages = [heroSlide1, heroSlide2, heroSlide3];
+  const heroImages = [heroSlide1, heroSlide2, heroSlide3].map((src, i) => photoSrc(`Hero:${i}`, src));
+  const heroEditing = Boolean(editingKey?.startsWith("Hero:"));
 
   useEffect(() => {
+    if (heroEditing) return; // no avanzar el carrusel mientras se ajusta una foto
     const timer = setInterval(() => {
       setHeroSlide((prev) => (prev + 1) % heroImages.length);
     }, 4000);
     return () => clearInterval(timer);
-  }, []);
+  }, [heroEditing]);
   const [activeCategory, setActiveCategory] = useState("Eventos teatrales");
   const [activeTestimonial, setActiveTestimonial] = useState(0);
 
@@ -164,59 +329,116 @@ export default function App() {
 const [menuOpen, setMenuOpen] = useState(false);
   const [form, setForm] = useState({ name: "", email: "", phone: "+54", service: "", comments: "", agree: false });
   const [refs, setRefs] = useState<(File | null)[]>([null, null, null]);
-  const [lightboxSrc, setLightboxSrc] = useState<string | null>(null);
-  const [uploads, setUploads] = useState<Record<string, string>>({});
-
-  const handleSlotUpload = (key: string, file?: File) => {
-    if (!file || !/^image\/(png|jpe?g)$/.test(file.type)) return;
-    setUploads((prev) => ({ ...prev, [key]: URL.createObjectURL(file) }));
-  };
-
+  const [lightbox, setLightbox] = useState<{ src: string; video: boolean } | null>(null);
   const renderSlot = (i: number, fallback: string, spanClass: string, height: string) => {
     const key = `${activeCategory}:${i}`;
-    const src = uploads[key] ?? fallback;
+    const src = photoSrc(key, fallback);
     const shift = key === "Lifestyle:6" ? 15 : key === "Retrato:0" && src === retrato1 ? 30 : 0;
     return (
       <div
         key={key}
         className={`relative overflow-hidden group cursor-pointer ${spanClass}`}
         style={{ height }}
-        onClick={() => setLightboxSrc(src)}
+        onClick={() => setLightbox({ src, video: photoIsVideo(key) })}
       >
-        <img
+        {photoIsVideo(key) ? (
+          <video
+            src={src}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="metadata"
+            aria-label={`Video ${activeCategory}`}
+            style={photoStyle(key)}
+            className="w-full h-full object-cover grayscale group-hover:grayscale-0 group-hover:scale-105 transition-all duration-500"
+          />
+        ) : <img
           src={src}
           alt={`Portfolio ${i + 1}`}
-          style={key === "Retrato:4" && src === PORTFOLIO_5 ? { objectPosition: "50% 0%" } : shift ? { height: `calc(100% + ${shift}px)`, maxWidth: "none", transform: `translateY(-${shift}px)`, objectPosition: src === retrato1 ? "60% 0%" : undefined } : undefined}
+          style={hasPhoto(key) ? photoStyle(key) : key === "Retrato:4" && src === PORTFOLIO_5 ? { objectPosition: "50% 0%" } : shift ? { height: `calc(100% + ${shift}px)`, maxWidth: "none", transform: `translateY(-${shift}px)`, objectPosition: src === retrato1 ? "60% 0%" : undefined } : undefined}
           className={`w-full h-full object-cover grayscale group-hover:grayscale-0 group-hover:scale-105 transition-all duration-500 ${i === 0 ? "object-top" : ""}`}
-        />
-        <label
-          className="absolute top-2 right-2 flex items-center gap-1.5 bg-black/70 hover:bg-primary text-white text-[11px] tracking-wide px-2.5 py-1.5 cursor-pointer transition-colors"
-          onClick={(e) => e.stopPropagation()}
-        >
-          <Upload size={12} />
-          Subir foto
-          <input
-            type="file"
-            accept="image/png,image/jpeg"
-            className="hidden"
-            onChange={(e) => {
-              handleSlotUpload(key, e.target.files?.[0]);
-              e.target.value = "";
-            }}
-          />
-        </label>
+        />}
+        {photoControls(key)}
       </div>
     );
   };
   const [submitted, setSubmitted] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [agreeError, setAgreeError] = useState(false);
+  const [sentWithoutPhotos, setSentWithoutPhotos] = useState(false);
+
+  // Miniaturas de las referencias (se liberan al cambiar o desmontar)
+  const [refPreviews, setRefPreviews] = useState<(string | null)[]>([null, null, null]);
+  useEffect(() => {
+    const urls = refs.map((f) => (f ? URL.createObjectURL(f) : null));
+    setRefPreviews(urls);
+    return () => urls.forEach((u) => u && URL.revokeObjectURL(u));
+  }, [refs]);
 
   const handleRefUpload = (index: number, file: File | null) => {
+    if (file && file.size > MAX_FOTO_MB * 1024 * 1024) {
+      setFormError(`La foto "${file.name}" pesa más de ${MAX_FOTO_MB} MB. Elegí una más liviana.`);
+      return;
+    }
+    setFormError(null);
     setRefs((prev) => { const next = [...prev]; next[index] = file; return next; });
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSubmitted(true);
+    if (sending) return;
+    if (!form.agree) {
+      setAgreeError(true);
+      return;
+    }
+    if (!FORMSUBMIT_DESTINO) {
+      setFormError("El formulario todavía no está conectado. Escribime por Instagram mientras tanto.");
+      return;
+    }
+    setSending(true);
+    setFormError(null);
+
+    const campos: Record<string, string> = {
+      Nombre: form.name,
+      email: form.email, // FormSubmit lo usa como "responder a"
+      Servicio: form.service,
+      "Acepta tratamiento de datos": "Sí",
+      _subject: `Nueva consulta de ${form.name} · ${form.service}`,
+    };
+    if (form.phone.replace(/[^0-9]/g, "").length > 2) campos["Teléfono"] = form.phone;
+    if (form.comments.trim()) campos.Comentarios = form.comments;
+
+    const elegidas = refs.map((f, i) => (f ? { i, f } : null)).filter(Boolean) as { i: number; f: File }[];
+    try {
+      let fotos: { nombre: string; file: File }[] = [];
+      let sinFotos = false;
+      if (elegidas.length) {
+        try {
+          const comprimidas = await comprimirFotos(elegidas.map((x) => x.f));
+          fotos = comprimidas.map((file, k) => ({ nombre: `Referencia ${elegidas[k].i + 1}`, file }));
+        } catch (err) {
+          console.error("Compresión", err);
+          sinFotos = true;
+        }
+      }
+      try {
+        await enviarFormSubmit(FORMSUBMIT_DESTINO, campos, fotos);
+      } catch (err) {
+        if (!fotos.length) throw err;
+        // Si falló con adjuntos, mandar igual el texto para no perder la consulta
+        await enviarFormSubmit(FORMSUBMIT_DESTINO, campos, []);
+        sinFotos = true;
+      }
+      setSentWithoutPhotos(sinFotos);
+      setSubmitted(true);
+    } catch (err) {
+      console.error("FormSubmit", err);
+      setFormError("No se pudo enviar el mensaje. Revisá tu conexión y probá de nuevo.");
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -228,10 +450,7 @@ const [menuOpen, setMenuOpen] = useState(false);
       <header className="sticky top-0 z-50 bg-background/95 backdrop-blur" style={{ borderBottom: "2px solid rgba(255,255,255,0.12)" }}>
         <div className="max-w-7xl mx-auto px-6 h-14 flex items-center justify-between">
           <a href="#" className="flex items-center gap-1">
-            <span
-              className="text-4xl font-bold tracking-tight leading-none"
-              style={{ fontFamily: "'Megrim', serif", color: "#B030E0", lineHeight: 1 }}
-            >ACR</span>
+            <Logo layout="inline" height={28} className="text-foreground/70" />
           </a>
           <nav className="hidden md:flex items-center gap-8 text-sm font-medium tracking-wide text-foreground/70">
             {[
@@ -315,19 +534,21 @@ const [menuOpen, setMenuOpen] = useState(false);
             style={{ transform: `translateX(-${heroSlide * 100}%)` }}
           >
             {heroImages.map((src, i) => (
-              <div key={i} className="relative w-full h-full flex-shrink-0">
+              <div key={i} className="relative w-full h-full flex-shrink-0 overflow-hidden">
                 <img
                   src={src}
                   alt={`Slide ${i + 1}`}
+                  style={photoStyle(`Hero:${i}`)}
                   className="absolute inset-0 w-full h-full object-cover grayscale"
                 />
+                {photoControls(`Hero:${i}`)}
               </div>
             ))}
           </div>
 
           {/* Gradient + text overlay (always visible) */}
           <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/30 to-transparent pointer-events-none" />
-          <div className="absolute top-8 left-11 z-10">
+          <div className={`absolute top-8 left-11 z-10 ${heroEditing ? "hidden" : ""}`}>
             <h1
               className="leading-[1.05] font-light text-white"
               style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: "clamp(2.4rem, 6vw, 5rem)" }}
@@ -352,7 +573,7 @@ const [menuOpen, setMenuOpen] = useState(false);
           </div>
 
           {/* Dot indicators */}
-          <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-20 flex gap-2">
+          <div className={`absolute bottom-5 left-1/2 -translate-x-1/2 z-20 flex gap-2 ${heroEditing ? "hidden" : ""}`}>
             {heroImages.map((_, i) => (
               <button
                 key={i}
@@ -404,18 +625,20 @@ const [menuOpen, setMenuOpen] = useState(false);
             ))}
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
-            {/* Left: photo + bio */}
-            <div className="flex flex-col md:flex-row gap-6">
+          {/* Foto + bio (ocupa todo el ancho) */}
+          <div className="flex flex-col md:flex-row gap-8 md:gap-10">
+            <div className="relative overflow-hidden w-full md:w-72 flex-shrink-0 h-[420px] md:h-auto md:min-h-[400px]">
               <img
-                src={claraPhoto}
+                src={photoSrc("Sobre mí:foto", claraPhoto)}
                 alt="Ana Clara Romanazzi, fotógrafa"
-                className="w-full md:w-48 object-cover flex-shrink-0"
-                style={{ height: "260px" }}
+                className="absolute inset-0 w-full h-full object-cover"
+                style={photoStyle("Sobre mí:foto")}
               />
-              <div className="flex flex-col justify-center">
+              {photoControls("Sobre mí:foto")}
+            </div>
+            <div className="flex flex-col justify-center flex-1 md:max-w-[820px]">
                 <p className="text-sm text-muted-foreground mb-3 leading-relaxed">Hola, soy Clara.</p>
-                <p className="text-sm text-muted-foreground leading-relaxed mb-4">
+                <p className="text-sm text-muted-foreground leading-relaxed mb-4 text-justify">
                   Soy fotógrafa radicada en la Ciudad Autónoma de Buenos Aires.
                   <br /><br />
                   Hace más de 10 años comencé mi camino como fotógrafa freelance y hoy dirijo con orgullo mi propio estudio, Ana Clara Romanazzi Photography.
@@ -431,24 +654,6 @@ const [menuOpen, setMenuOpen] = useState(false);
                   style={{ fontFamily: "'Cormorant Garamond', serif", fontStyle: "italic", color: "#B030E0" }}
                 >Clara</p>
               </div>
-            </div>
-
-            {/* Right: clientes */}
-            <div>
-              <p className="text-sm text-muted-foreground tracking-widest uppercase mb-6">
-                <span style={{ color: "#B030E0" }}>//</span>{" "}Clientes que confiaron en mí
-              </p>
-              <div className="bg-muted p-6 rounded-sm" style={{ minHeight: "200px" }}>
-                {/* Logos de clientes — próximamente */}
-              </div>
-
-              <button
-                className="mt-5 text-xs tracking-widest uppercase border border-primary text-primary px-6 py-2 hover:bg-primary hover:text-white transition-colors"
-                onClick={() => document.getElementById("contact-us")?.scrollIntoView({ behavior: "smooth" })}
-              >
-                Hablemos
-              </button>
-            </div>
           </div>
         </div>
       </section>
@@ -582,11 +787,12 @@ const [menuOpen, setMenuOpen] = useState(false);
       {/* ── CONTACT ── */}
       <section id="contact-us" className="relative bg-background overflow-hidden py-16">
         <img
-          src={contactBg}
+          src={photoSrc("Contacto:fondo", contactBg)}
           alt=""
           className="absolute inset-0 w-full h-full object-cover opacity-15"
-          style={{ filter: "grayscale(100%)", transform: "scaleX(-1)" }}
+          style={{ filter: "grayscale(100%)", ...(hasPhoto("Contacto:fondo") ? photoStyle("Contacto:fondo") : { transform: "scaleX(-1)" }) }}
         />
+        {photoControls("Contacto:fondo")}
         <div className="relative max-w-7xl mx-auto px-6">
           <div className="max-w-lg mx-auto text-center mb-10">
             <h2
@@ -607,6 +813,11 @@ const [menuOpen, setMenuOpen] = useState(false);
               <p className="text-lg font-light" style={{ fontFamily: "'Cormorant Garamond', serif" }}>
                 ¡Mensaje enviado! Nos pondremos en contacto pronto.
               </p>
+              {sentWithoutPhotos && (
+                <p className="text-xs text-muted-foreground mt-3">
+                  Las fotos de referencia no se pudieron adjuntar. Si querés, mandámelas por Instagram.
+                </p>
+              )}
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="max-w-md mx-auto space-y-4">
@@ -663,9 +874,9 @@ const [menuOpen, setMenuOpen] = useState(false);
                         className="sr-only"
                         onChange={(e) => handleRefUpload(i, e.target.files?.[0] ?? null)}
                       />
-                      {refs[i] ? (
+                      {refs[i] && refPreviews[i] ? (
                         <img
-                          src={URL.createObjectURL(refs[i]!)}
+                          src={refPreviews[i]!}
                           alt={`Referencia ${i + 1}`}
                           className="w-full h-full object-cover"
                         />
@@ -690,19 +901,28 @@ const [menuOpen, setMenuOpen] = useState(false);
                 <input
                   type="checkbox"
                   checked={form.agree}
-                  onChange={(e) => setForm({ ...form, agree: e.target.checked })}
+                  onChange={(e) => {
+                    setForm({ ...form, agree: e.target.checked });
+                    if (e.target.checked) setAgreeError(false);
+                  }}
                   required
+                  aria-invalid={agreeError}
                   className="mt-1 accent-primary flex-shrink-0"
                 />
-                <span className="text-xs text-muted-foreground leading-relaxed">
-                  Acepto el tratamiento de mis datos personales
+                <span className={`text-xs leading-relaxed ${agreeError ? "text-primary" : "text-muted-foreground"}`}>
+                  Acepto el tratamiento de mis datos personales *
                 </span>
               </label>
+              {agreeError && (
+                <p className="text-xs text-primary -mt-2">Para enviar el mensaje tenés que aceptar el tratamiento de tus datos.</p>
+              )}
+              {formError && <p className="text-xs text-primary">{formError}</p>}
               <button
                 type="submit"
-                className="w-full bg-primary text-white py-3 text-xs tracking-widest uppercase hover:bg-primary/90 transition-colors mt-2"
+                disabled={!form.agree || sending}
+                className="w-full bg-primary text-white py-3 text-xs tracking-widest uppercase hover:bg-primary/90 transition-colors mt-2 disabled:opacity-40 disabled:cursor-not-allowed"
               >
-                Enviar mensaje
+                {sending ? "Enviando…" : "Enviar mensaje"}
               </button>
             </form>
           )}
@@ -710,25 +930,36 @@ const [menuOpen, setMenuOpen] = useState(false);
       </section>
 
       {/* ── LIGHTBOX ── */}
-      {lightboxSrc && (
+      {lightbox && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center"
           style={{ background: "rgba(0,0,0,0.85)" }}
-          onClick={() => setLightboxSrc(null)}
+          onClick={() => setLightbox(null)}
         >
           <div
             className="relative"
             style={{ maxWidth: "min(900px, 90vw)", maxHeight: "80vh" }}
             onClick={(e) => e.stopPropagation()}
           >
-            <img
-              src={lightboxSrc}
-              alt="Vista ampliada"
-              className="block object-contain rounded-sm"
-              style={{ maxWidth: "min(900px, 90vw)", maxHeight: "80vh", width: "auto", height: "auto" }}
-            />
+            {lightbox.video ? (
+              <video
+                src={lightbox.src}
+                controls
+                autoPlay
+                playsInline
+                className="block object-contain rounded-sm"
+                style={{ maxWidth: "min(900px, 90vw)", maxHeight: "80vh", width: "auto", height: "auto" }}
+              />
+            ) : (
+              <img
+                src={lightbox.src}
+                alt="Vista ampliada"
+                className="block object-contain rounded-sm"
+                style={{ maxWidth: "min(900px, 90vw)", maxHeight: "80vh", width: "auto", height: "auto" }}
+              />
+            )}
             <button
-              onClick={() => setLightboxSrc(null)}
+              onClick={() => setLightbox(null)}
               className="absolute top-3 right-3 w-8 h-8 rounded-full flex items-center justify-center transition-colors text-white/70 hover:text-white"
               style={{ background: "rgba(0,0,0,0.5)" }}
               aria-label="Cerrar"
@@ -741,25 +972,20 @@ const [menuOpen, setMenuOpen] = useState(false);
 
       {/* ── FOOTER ── */}
       <footer className="bg-card py-8" style={{ borderTop: "2px solid rgba(255,255,255,0.12)" }}>
-        <div className="max-w-7xl mx-auto px-6 grid grid-cols-3 items-center gap-4">
-          <span
-            className="text-3xl font-bold tracking-tight"
-            style={{ fontFamily: "'Megrim', serif", color: "#B030E0" }}
-          >
-            ACR
-          </span>
+        <div className="max-w-7xl mx-auto px-6 pb-7 flex flex-col items-center gap-5 sm:grid sm:grid-cols-3 sm:gap-4">
+          <Logo layout="stacked" height={30} className="text-foreground/70 sm:justify-self-start" />
           <div className="flex justify-center">
             <a href="#" aria-label="Instagram" className="hover:opacity-80 transition-opacity" style={{ color: "#B030E0" }}>
               <Instagram size={20} />
             </a>
           </div>
-          <div className="flex items-center justify-end gap-1.5 text-xs text-muted-foreground">
+          <div className="flex items-center justify-center sm:justify-end gap-1.5 text-xs text-muted-foreground whitespace-nowrap">
             <span>Buenos Aires, Argentina</span>
             <MapPin size={12} style={{ color: "#B030E0" }} />
           </div>
         </div>
-        <div className="max-w-7xl mx-auto px-6 pt-4 text-center" style={{ borderTop: "2px solid rgba(255,255,255,0.08)" }}>
-          <p className="text-xs text-muted-foreground">© 2026 ACR Photography. Todos los derechos reservados.</p>
+        <div className="max-w-7xl mx-auto px-6 pt-5 text-center" style={{ borderTop: "2px solid rgba(255,255,255,0.08)" }}>
+          <p className="text-xs text-muted-foreground">© 2026 ACR Fotografía. Todos los derechos reservados.</p>
         </div>
       </footer>
     </div>
