@@ -1,7 +1,9 @@
-// Envío del formulario "Contame tu idea" con FormSubmit (formsubmit.co).
-// Gratis: los datos llegan por mail y las fotos como archivos adjuntos.
-// Límite de FormSubmit: 10 MB en total de adjuntos por envío, por eso las
-// fotos se achican antes de mandarlas.
+// Envío del formulario "Contame tu idea" con Netlify Forms.
+// Las consultas quedan guardadas en el panel de Netlify (Forms → contacto) y
+// llegan por mail si se configura la notificación ahí. El formulario se
+// registra con la copia oculta que está en index.html.
+// Límite de Netlify: unos 8 MB por envío en total, por eso las fotos se
+// achican antes de mandarlas.
 
 /** Fotos HEIC/HEIF (formato de los iPhone), por tipo o por extensión. */
 export const esHeic = (file: File) =>
@@ -18,7 +20,7 @@ export async function heicAJpeg(file: File): Promise<File> {
   return new File([blob], file.name.replace(/\.[^.]+$/, "") + ".jpg", { type: "image/jpeg" });
 }
 
-const LIMITE_TOTAL_BYTES = 9 * 1024 * 1024; // margen bajo los 10 MB
+const LIMITE_TOTAL_BYTES = 7 * 1024 * 1024; // margen bajo los ~8 MB de Netlify
 const LADO_MAXIMO_INICIAL = 2400; // px del lado más largo
 const LADO_MINIMO = 900;
 
@@ -61,7 +63,7 @@ const aJpeg = (img: ImageBitmap | HTMLImageElement, lado: number, calidad: numbe
     );
   });
 
-/** Achica las fotos hasta que entre todo junto en el límite de FormSubmit. */
+/** Achica las fotos hasta que entre todo junto en el límite de Netlify. */
 export async function comprimirFotos(files: File[]): Promise<File[]> {
   if (files.reduce((t, f) => t + f.size, 0) <= LIMITE_TOTAL_BYTES && files.every((f) => f.size < 3 * 1024 * 1024))
     return files; // ya son livianas: se mandan tal cual
@@ -77,35 +79,31 @@ export async function comprimirFotos(files: File[]): Promise<File[]> {
   }
 }
 
+/** Nombre del formulario registrado en index.html. */
+const NOMBRE_FORMULARIO = "contacto";
+
 /**
- * Manda el formulario al endpoint AJAX de FormSubmit, que responde en JSON si
- * el envío se aceptó. Así el sitio solo muestra "Mensaje enviado" cuando
- * FormSubmit lo confirma, y avisa si el servicio está caído, rechaza el envío
- * o el formulario todavía no fue activado. Si falla, rechaza con el motivo.
+ * Manda el formulario a Netlify Forms (POST multipart a la propia página).
+ * Netlify responde 200 si lo guardó; cualquier otra respuesta, un corte de red
+ * o más de un minuto sin respuesta cuentan como error. En la PC (localhost) no
+ * hay Netlify, así que el envío siempre falla: se prueba con el sitio publicado.
+ * `campos` usa los nombres del formulario oculto de index.html.
  */
-export async function enviarFormSubmit(
-  destino: string,
+export async function enviarFormulario(
   campos: Record<string, string>,
   fotos: { nombre: string; file: File }[],
 ): Promise<void> {
   const datos = new FormData();
+  datos.append("form-name", NOMBRE_FORMULARIO);
+  datos.append("bot-field", ""); // trampa anti-spam (la completan solo los bots)
   Object.entries(campos).forEach(([k, v]) => datos.append(k, v));
-  datos.append("_template", "table");
-  datos.append("_honey", ""); // trampa anti-spam
   fotos.forEach(({ nombre, file }) => datos.append(nombre, file, file.name));
 
   const control = new AbortController();
   const timeout = setTimeout(() => control.abort(), 60000);
   try {
-    const res = await fetch(`https://formsubmit.co/ajax/${destino.trim()}`, {
-      method: "POST",
-      headers: { Accept: "application/json" },
-      body: datos,
-      signal: control.signal,
-    });
-    const json = (await res.json().catch(() => null)) as { success?: string | boolean; message?: string } | null;
-    const ok = res.ok && (json?.success === true || json?.success === "true");
-    if (!ok) throw new Error(json?.message || `FormSubmit respondió ${res.status}`);
+    const res = await fetch("/", { method: "POST", body: datos, signal: control.signal });
+    if (!res.ok) throw new Error(`Netlify respondió ${res.status}`);
   } finally {
     clearTimeout(timeout);
   }

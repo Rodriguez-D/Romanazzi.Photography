@@ -21,6 +21,25 @@
   <body>
     <!-- figma:body-start -->
     <div id="root"></div>
+    <!--
+      Formulario oculto para Netlify Forms: Netlify lo detecta al publicar y
+      registra el formulario "contacto" con estos campos. El formulario visible
+      lo arma React y envía a este mismo nombre. Si se agrega un campo nuevo al
+      formulario, hay que sumarlo también acá.
+    -->
+    <form name="contacto" data-netlify="true" netlify-honeypot="bot-field" enctype="multipart/form-data" hidden>
+      <input type="text" name="bot-field" />
+      <input type="hidden" name="subject" />
+      <input type="text" name="nombre" />
+      <input type="email" name="email" />
+      <input type="tel" name="telefono" />
+      <input type="text" name="servicio" />
+      <textarea name="comentarios"></textarea>
+      <input type="text" name="acepta-datos" />
+      <input type="file" name="referencia-1" />
+      <input type="file" name="referencia-2" />
+      <input type="file" name="referencia-3" />
+    </form>
     <script type="module" src="/src/main.tsx"></script>
     <!-- figma:body-end -->
   </body>

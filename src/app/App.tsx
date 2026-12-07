@@ -51,7 +51,7 @@ import f_marca_personal_4 from "@/imports/fotos/marca-personal-4.jpg";
 import f_marca_personal_5 from "@/imports/fotos/marca-personal-5.jpg";
 import f_marca_personal_6 from "@/imports/fotos/marca-personal-6.jpg";
 import f_marca_personal_7 from "@/imports/fotos/marca-personal-7.jpg";
-import { comprimirFotos, enviarFormSubmit, esHeic, heicAJpeg } from "./formsubmit";
+import { comprimirFotos, enviarFormulario, esHeic, heicAJpeg } from "./formulario";
 import claraPhoto from "@/imports/ChatGPT_Image_15_jul_2026__01_31_32_a.m..png";
 import marcaPersonal1 from "@/imports/Captura_de_pantalla_2026-07-15_014712.png";
 import marcaPersonal2 from "@/imports/espalda.png";
@@ -192,10 +192,8 @@ const encuadre = (f: FotoDefinitiva): React.CSSProperties | undefined =>
         transformOrigin: `${f.x ?? 50}% ${f.y ?? 50}%`,
       };
 
-// ── FormSubmit (formsubmit.co) ──
-// Mail donde llegan las consultas, o el código alias que te da FormSubmit
-// después de confirmar tu mail (así tu dirección no queda visible en la web).
-const FORMSUBMIT_DESTINO = "clararomanazzi@gmail.com";
+// ── Formulario de contacto (Netlify Forms, ver formulario.ts) ──
+// El mail de destino se configura en el panel de Netlify, no en el código.
 const MAX_FOTO_MB = 40; // fotos más pesadas se rechazan; el resto se comprime
 
 const categoryCredits: Record<string, string> = {
@@ -410,22 +408,19 @@ const [menuOpen, setMenuOpen] = useState(false);
       setAgreeError(true);
       return;
     }
-    if (!FORMSUBMIT_DESTINO) {
-      setFormError("El formulario todavía no está conectado. Escribime por Instagram mientras tanto.");
-      return;
-    }
     setSending(true);
     setFormError(null);
 
+    // Los nombres tienen que coincidir con el formulario oculto de index.html
     const campos: Record<string, string> = {
-      Nombre: form.name,
-      email: form.email, // FormSubmit lo usa como "responder a"
-      Servicio: form.service,
-      "Acepta tratamiento de datos": "Sí",
-      _subject: `Nueva consulta de ${form.name} · ${form.service}`,
+      nombre: form.name,
+      email: form.email,
+      servicio: form.service,
+      "acepta-datos": "Sí",
+      subject: `Nueva consulta de ${form.name} · ${form.service}`, // asunto del mail
     };
-    if (form.phone.replace(/[^0-9]/g, "").length > 2) campos["Teléfono"] = form.phone;
-    if (form.comments.trim()) campos.Comentarios = form.comments;
+    if (form.phone.replace(/[^0-9]/g, "").length > 2) campos.telefono = form.phone;
+    if (form.comments.trim()) campos.comentarios = form.comments;
 
     const elegidas = refs.map((f, i) => (f ? { i, f } : null)).filter(Boolean) as { i: number; f: File }[];
     try {
@@ -434,24 +429,24 @@ const [menuOpen, setMenuOpen] = useState(false);
       if (elegidas.length) {
         try {
           const comprimidas = await comprimirFotos(elegidas.map((x) => x.f));
-          fotos = comprimidas.map((file, k) => ({ nombre: `Referencia ${elegidas[k].i + 1}`, file }));
+          fotos = comprimidas.map((file, k) => ({ nombre: `referencia-${elegidas[k].i + 1}`, file }));
         } catch (err) {
           console.error("Compresión", err);
           sinFotos = true;
         }
       }
       try {
-        await enviarFormSubmit(FORMSUBMIT_DESTINO, campos, fotos);
+        await enviarFormulario(campos, fotos);
       } catch (err) {
         if (!fotos.length) throw err;
         // Si falló con adjuntos, mandar igual el texto para no perder la consulta
-        await enviarFormSubmit(FORMSUBMIT_DESTINO, campos, []);
+        await enviarFormulario(campos, []);
         sinFotos = true;
       }
       setSentWithoutPhotos(sinFotos);
       setSubmitted(true);
     } catch (err) {
-      console.error("FormSubmit", err);
+      console.error("Formulario", err);
       setFormError("No se pudo enviar el mensaje. Probá de nuevo en unos minutos o escribime por Instagram.");
     } finally {
       setSending(false);
