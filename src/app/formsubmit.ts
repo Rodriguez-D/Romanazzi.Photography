@@ -3,6 +3,21 @@
 // Límite de FormSubmit: 10 MB en total de adjuntos por envío, por eso las
 // fotos se achican antes de mandarlas.
 
+/** Fotos HEIC/HEIF (formato de los iPhone), por tipo o por extensión. */
+export const esHeic = (file: File) =>
+  /image\/hei[cf]/i.test(file.type) || /\.hei[cf]$/i.test(file.name);
+
+/**
+ * Convierte una foto HEIC a JPG en el navegador, para que se pueda previsualizar,
+ * comprimir y abrir en cualquier lado. La librería se carga solo cuando hace falta.
+ */
+export async function heicAJpeg(file: File): Promise<File> {
+  const { default: heic2any } = await import("heic2any");
+  const resultado = await heic2any({ blob: file, toType: "image/jpeg", quality: 0.9 });
+  const blob = Array.isArray(resultado) ? resultado[0] : resultado;
+  return new File([blob], file.name.replace(/\.[^.]+$/, "") + ".jpg", { type: "image/jpeg" });
+}
+
 const LIMITE_TOTAL_BYTES = 9 * 1024 * 1024; // margen bajo los 10 MB
 const LADO_MAXIMO_INICIAL = 2400; // px del lado más largo
 const LADO_MINIMO = 900;

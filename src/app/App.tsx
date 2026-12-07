@@ -51,7 +51,7 @@ import f_marca_personal_4 from "@/imports/fotos/marca-personal-4.jpg";
 import f_marca_personal_5 from "@/imports/fotos/marca-personal-5.jpg";
 import f_marca_personal_6 from "@/imports/fotos/marca-personal-6.jpg";
 import f_marca_personal_7 from "@/imports/fotos/marca-personal-7.jpg";
-import { comprimirFotos, enviarFormSubmit } from "./formsubmit";
+import { comprimirFotos, enviarFormSubmit, esHeic, heicAJpeg } from "./formsubmit";
 import claraPhoto from "@/imports/ChatGPT_Image_15_jul_2026__01_31_32_a.m..png";
 import marcaPersonal1 from "@/imports/Captura_de_pantalla_2026-07-15_014712.png";
 import marcaPersonal2 from "@/imports/espalda.png";
@@ -377,12 +377,29 @@ const [menuOpen, setMenuOpen] = useState(false);
     return () => urls.forEach((u) => u && URL.revokeObjectURL(u));
   }, [refs]);
 
-  const handleRefUpload = (index: number, file: File | null) => {
+  // Casilleros con una foto HEIC convirtiéndose a JPG
+  const [convirtiendo, setConvirtiendo] = useState<boolean[]>([false, false, false]);
+  const marcarConvirtiendo = (index: number, valor: boolean) =>
+    setConvirtiendo((prev) => { const next = [...prev]; next[index] = valor; return next; });
+
+  const handleRefUpload = async (index: number, file: File | null) => {
     if (file && file.size > MAX_FOTO_MB * 1024 * 1024) {
       setFormError(`La foto "${file.name}" pesa más de ${MAX_FOTO_MB} MB. Elegí una más liviana.`);
       return;
     }
     setFormError(null);
+    if (file && esHeic(file)) {
+      marcarConvirtiendo(index, true);
+      try {
+        file = await heicAJpeg(file);
+      } catch (err) {
+        console.error("HEIC", err);
+        setFormError(`No se pudo leer la foto "${file.name}". Probá exportarla como JPG.`);
+        return;
+      } finally {
+        marcarConvirtiendo(index, false);
+      }
+    }
     setRefs((prev) => { const next = [...prev]; next[index] = file; return next; });
   };
 
@@ -870,11 +887,17 @@ const [menuOpen, setMenuOpen] = useState(false);
                     >
                       <input
                         type="file"
-                        accept=".png,.jpg,.jpeg"
+                        accept=".png,.jpg,.jpeg,.heic,.heif,image/png,image/jpeg,image/heic,image/heif"
                         className="sr-only"
-                        onChange={(e) => handleRefUpload(i, e.target.files?.[0] ?? null)}
+                        disabled={convirtiendo[i]}
+                        onChange={(e) => {
+                          handleRefUpload(i, e.target.files?.[0] ?? null);
+                          e.target.value = "";
+                        }}
                       />
-                      {refs[i] && refPreviews[i] ? (
+                      {convirtiendo[i] ? (
+                        <span className="text-[10px] text-muted-foreground tracking-wide">Procesando…</span>
+                      ) : refs[i] && refPreviews[i] ? (
                         <img
                           src={refPreviews[i]!}
                           alt={`Referencia ${i + 1}`}
@@ -919,7 +942,7 @@ const [menuOpen, setMenuOpen] = useState(false);
               {formError && <p className="text-xs text-primary">{formError}</p>}
               <button
                 type="submit"
-                disabled={!form.agree || sending}
+                disabled={!form.agree || sending || convirtiendo.some(Boolean)}
                 className="w-full bg-primary text-white py-3 text-xs tracking-widest uppercase hover:bg-primary/90 transition-colors mt-2 disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 {sending ? "Enviando…" : "Enviar mensaje"}
