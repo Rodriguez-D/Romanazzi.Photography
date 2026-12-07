@@ -452,7 +452,7 @@ const [menuOpen, setMenuOpen] = useState(false);
       setSubmitted(true);
     } catch (err) {
       console.error("FormSubmit", err);
-      setFormError("No se pudo enviar el mensaje. Revisá tu conexión y probá de nuevo.");
+      setFormError("No se pudo enviar el mensaje. Probá de nuevo en unos minutos o escribime por Instagram.");
     } finally {
       setSending(false);
     }

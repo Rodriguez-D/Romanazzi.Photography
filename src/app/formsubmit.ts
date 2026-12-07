@@ -78,58 +78,35 @@ export async function comprimirFotos(files: File[]): Promise<File[]> {
 }
 
 /**
- * Manda el formulario con un POST normal (multipart) dentro de un iframe
- * oculto, que es la forma documentada por FormSubmit para enviar adjuntos,
- * sin que la persona salga de la página.
+ * Manda el formulario al endpoint AJAX de FormSubmit, que responde en JSON si
+ * el envío se aceptó. Así el sitio solo muestra "Mensaje enviado" cuando
+ * FormSubmit lo confirma, y avisa si el servicio está caído, rechaza el envío
+ * o el formulario todavía no fue activado. Si falla, rechaza con el motivo.
  */
-export function enviarFormSubmit(
+export async function enviarFormSubmit(
   destino: string,
   campos: Record<string, string>,
   fotos: { nombre: string; file: File }[],
 ): Promise<void> {
-  return new Promise((resolve, reject) => {
-    const id = "formsubmit-" + Date.now();
-    const iframe = document.createElement("iframe");
-    iframe.name = id;
-    iframe.style.display = "none";
-    const form = document.createElement("form");
-    form.action = `https://formsubmit.co/${destino.trim()}`;
-    form.method = "POST";
-    form.enctype = "multipart/form-data";
-    form.target = id;
-    form.style.display = "none";
+  const datos = new FormData();
+  Object.entries(campos).forEach(([k, v]) => datos.append(k, v));
+  datos.append("_template", "table");
+  datos.append("_honey", ""); // trampa anti-spam
+  fotos.forEach(({ nombre, file }) => datos.append(nombre, file, file.name));
 
-    const agregar = (name: string, value: string) => {
-      const input = document.createElement("input");
-      input.type = "hidden";
-      input.name = name;
-      input.value = value;
-      form.appendChild(input);
-    };
-    Object.entries(campos).forEach(([k, v]) => agregar(k, v));
-    agregar("_captcha", "false"); // el captcha no se vería dentro del iframe
-    agregar("_template", "table");
-    agregar("_honey", ""); // trampa anti-spam
-
-    if (fotos.length) {
-      if (typeof DataTransfer === "undefined") return reject(new Error("sin-adjuntos"));
-      fotos.forEach(({ nombre, file }) => {
-        const input = document.createElement("input");
-        input.type = "file";
-        input.name = nombre;
-        const dt = new DataTransfer();
-        dt.items.add(file);
-        input.files = dt.files;
-        form.appendChild(input);
-      });
-    }
-
-    const limpiar = () => setTimeout(() => { iframe.remove(); form.remove(); }, 1000);
-    const timeout = setTimeout(() => { limpiar(); reject(new Error("timeout")); }, 60000);
-    iframe.addEventListener("load", () => { clearTimeout(timeout); limpiar(); resolve(); });
-
-    document.body.appendChild(iframe);
-    document.body.appendChild(form);
-    form.submit();
-  });
+  const control = new AbortController();
+  const timeout = setTimeout(() => control.abort(), 60000);
+  try {
+    const res = await fetch(`https://formsubmit.co/ajax/${destino.trim()}`, {
+      method: "POST",
+      headers: { Accept: "application/json" },
+      body: datos,
+      signal: control.signal,
+    });
+    const json = (await res.json().catch(() => null)) as { success?: string | boolean; message?: string } | null;
+    const ok = res.ok && (json?.success === true || json?.success === "true");
+    if (!ok) throw new Error(json?.message || `FormSubmit respondió ${res.status}`);
+  } finally {
+    clearTimeout(timeout);
+  }
 }
