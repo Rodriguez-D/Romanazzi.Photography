@@ -1,8 +1,15 @@
 {
-  "title": "ACR Fotografía",
-  "description": "Delivers a clean, modern website with a consistent layout and user-friendly design to enhance user experience and engagement across all devices.",
+  "title": "Ana Clara Romanazzi · Fotógrafa en Buenos Aires | ACR Fotografía",
+  "description": "Ana Clara Romanazzi, fotógrafa en Buenos Aires. Fotografía de eventos teatrales y musicales, backstage, retratos, lifestyle y marca personal. Contame tu idea y la transformamos con luz y arte.",
+  "language": "es",
   "robots": {
-    "index": false
+    "index": true
+  },
+  "icons": {
+    "icon": "/favicon.svg"
+  },
+  "openGraph": {
+    "image": "https://acrfotografia.netlify.app/og-image.jpg"
   },
   "accessibility": {
     "addBypassLinks": false,
